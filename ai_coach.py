@@ -24,7 +24,7 @@ class AICoach:
             try:
                 self.client = genai.Client(api_key=self.api_key)
             except Exception as exc:
-                print(f"Не удалось инициализировать клиента Gemini: {exc}")
+                print(f"Ошибка 503: не удалось инициализировать клиента Gemini ({exc}).")
                 self.client = None
 
     def ask(self, question):
@@ -33,7 +33,7 @@ class AICoach:
             return "Вопрос не должен быть пустым."
 
         if self.client is None:
-            return self._fallback_answer(clean_question)
+            return "Ошибка 503: ИИ-тренер сейчас недоступен."
 
         prompt = (
             "Ты дружелюбный фитнес-тренер. Отвечай кратко, по делу и с заботой о безопасности "
@@ -48,22 +48,6 @@ class AICoach:
             )
             if response and response.text:
                 return response.text.strip()
-            return self._fallback_answer(clean_question)
+            return "Ошибка 503: ИИ-тренер не вернул ответ."
         except Exception as exc:
-            return (
-                f"Не удалось получить ответ от нейросети ({exc}).\n"
-                f"Запасной совет: {self._fallback_answer(clean_question)}"
-            )
-
-    def _fallback_answer(self, question):
-        lowered = question.lower()
-        if "отжимани" in lowered and ("50" in lowered or "вес" in lowered):
-            return (
-                "При весе около 50 кг отжимания идут с весом тела и зависят от уровня подготовки. "
-                "Начните с 2–3 подходов по 6–10 повторений (или отжиманий с колен), отдыхайте "
-                "1–2 минуты между подходами и держите корпус ровным."
-            )
-        return (
-            "Начинайте тренировку с 5–7 минут разминки, держите ровное дыхание и повышайте "
-            "нагрузку постепенно. При боли или головокружении упражнение лучше прекратить."
-        )
+            return f"Ошибка 503: ИИ-тренер недоступен ({exc})."
