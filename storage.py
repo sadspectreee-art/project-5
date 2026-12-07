@@ -1,26 +1,19 @@
 import json
-from pathlib import Path
+import os
 from models import TRAINERS, User
 
 
 class UserStorage:
     def __init__(self, filename="users.json"):
-        path = Path(filename)
-        if not path.is_absolute():
-            path = Path(__file__).resolve().parent / path
-        self.filepath = path
+        self.filepath = filename
 
     def load_data(self):
-        trainers = {k: dict(v) for k, v in TRAINERS.items()}
-        if not self.filepath.exists():
+        trainers = TRAINERS
+        if not os.path.exists(self.filepath):
             return {}, trainers
 
-        try:
-            with open(self.filepath, "r", encoding="utf-8") as file:
-                raw_data = json.load(file)
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"Ошибка чтения {self.filepath.name}: {exc}. Запущен пустой список пользователей.")
-            return {}, trainers
+        with open(self.filepath, "r", encoding="utf-8") as file:
+            raw_data = json.load(file)
 
         if not isinstance(raw_data, dict):
             return {}, trainers
@@ -56,10 +49,6 @@ class UserStorage:
         for username, user in users.items():
             data_to_save[username] = user.to_dict()
 
-        try:
-            with open(self.filepath, "w", encoding="utf-8") as file:
-                json.dump(data_to_save, file, ensure_ascii=False, indent=2)
-            return True
-        except OSError as exc:
-            print(f"Ошибка сохранения {self.filepath.name}: {exc}")
-            return False
+        with open(self.filepath, "w", encoding="utf-8") as file:
+            json.dump(data_to_save, file, ensure_ascii=False, indent=2)
+        return True
