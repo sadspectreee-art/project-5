@@ -29,20 +29,20 @@ def validate_username(username, users):
         return "Этот логин зарезервирован системой."
     if len(cleaned) < 3:
         return "Логин должен содержать минимум 3 символа."
-    if " " in cleaned:
-        return "Логин не должен содержать пробелов."
     if cleaned in users:
         return "Этот логин уже занят. Выберите другой."
     return None
 
 
-def register_user(users, trainers, storage):
+
+def register_user(users, trainers, storage): #регистрация клиента
     print("\033[96m\n--- Регистрация нового клиента ---\033[0m")
     username = input("\033[96mПридумайте логин (без пробелов, от 3 символов): \033[0m").strip()
     error = validate_username(username, users)
     if error:
         print(f"\033[91mОшибка: {error}\033[0m")
         return None
+
 
     password = input("\033[96mПридумайте пароль (минимум 4 символа): \033[0m").strip()
     if len(password) < 4:
@@ -105,10 +105,12 @@ def login_or_register(users, trainers, storage):
 def print_user_details(username, user):
     print(f"\033[92m\n--- Профиль клиента: {username} ---\033[0m")
     print(f"\033[92mЗаписей на неделю: {len(user.bookings)}\033[0m")
+
     if user.bookings:
-        for idx, item in enumerate(user.bookings, start=1):
+        for (idx,
+             item) in enumerate(user.bookings, start=1):
             print(
-                f"\033[92m  {idx}. {item.get('day')} — {item.get('trainer')} ({item.get('specialty')})\033[0m"
+                f"\033[92m  {idx}. {item['day']} — {item['trainer']} ({item['specialty']})\033[0m\n"
             )
     else:
         print("\033[92m  Нет записей.\033[0m")
@@ -116,7 +118,8 @@ def print_user_details(username, user):
     print(f"\033[92mПройдено курсов: {len(user.completed_courses)}\033[0m")
     if user.completed_courses:
         titles = [
-            COURSES[cid]["title"] if cid in COURSES else f"Курс #{cid}"
+            COURSES[cid]["title"]
+            if cid in COURSES else f"Курс #{cid}"
             for cid in user.completed_courses
         ]
         print(f"\033[92m  Курсы: {', '.join(titles)}\033[0m")
@@ -138,7 +141,10 @@ def show_all_users_admin(users):
         return
 
     for idx, (username, user) in enumerate(users.items(), start=1):
-        days = [b.get("day", "") for b in user.bookings if b.get("day")]
+        days = []
+        for b in user.bookings:
+            days.append(b["day"])
+
         days_text = ", ".join(days) if days else "нет"
         print(
             f"\033[92m{idx}. {username} | записей: {len(user.bookings)} ({days_text}) | "
@@ -151,19 +157,21 @@ def inspect_user_admin(users):
         print("\033[92m\nПользователей пока нет.\033[0m")
         return
 
-    usernames = list(users.keys())
     show_all_users_admin(users)
     choice = input("\033[92m\nВведите логин или номер клиента для подробного просмотра: \033[0m").strip()
     if not choice:
         return
 
+    usernames = list(users.keys())
     target_name = None
-    if choice.isdigit():
+
+    try:
         num = int(choice)
         if 1 <= num <= len(usernames):
             target_name = usernames[num - 1]
-    elif choice in users:
-        target_name = choice
+    except ValueError:
+        if choice in users:
+            target_name = choice
 
     if target_name is None:
         print("\033[91mКлиент не найден.\033[0m")
@@ -182,9 +190,9 @@ def add_trainer_admin(users, trainers, storage):
     if not name:
         return
 
-    for info in trainers.values():
-        if info["name"].lower() == name.lower():
-            print(f"\033[91mТренер «{info['name']}» уже есть в списке.\033[0m")
+    for key in trainers:
+        if trainers[key]["name"].lower() == name.lower():
+            print(f"\033[91mТренер «{trainers[key]['name']}» уже есть в списке.\033[0m")
             return
 
     specialty = input("\033[92mВведите специализацию тренера (например, Бокс / Йога / Кардио): \033[0m").strip()
