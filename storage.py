@@ -8,7 +8,7 @@ class UserStorage:
         self.filepath = filename
 
     def load_data(self):
-        trainers = TRAINERS
+        trainers = dict(TRAINERS)
         if not os.path.exists(self.filepath):
             return {}, trainers
 
