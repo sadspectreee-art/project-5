@@ -24,7 +24,7 @@ class AICoach:
             try:
                 self.client = genai.Client(api_key=self.api_key)
             except Exception as exc:
-                print(f"Ошибка 503: не удалось инициализировать клиента Gemini ({exc}).")
+                print(f"\033[91mОшибка 503: не удалось инициализировать клиента Gemini ({exc}).\033[0m")
                 self.client = None
 
     def ask(self, question):
